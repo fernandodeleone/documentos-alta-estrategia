@@ -438,8 +438,26 @@ for e in meta:
 # Prólogo (preliminar, en numeración romana)
 page_break()
 h2("Prólogo")
-q = doc.add_paragraph()
-q.paragraph_format.space_after = Pt(0)
+PROLOGO = [
+    "Entré a LinkedIn en 2010 sin saber cómo funcionaba ni para qué podía servirme. Desde entonces recorrí un camino largo: pasé de no saber nada a convertirla en una herramienta de trabajo real, de uso diario.",
+    "En estos años he visto cambiar la plataforma varias veces. Algunos cambios la mejoraron; otros eliminaron funciones que, en mi opinión, todavía deberían existir. Esa experiencia me dejó algo claro: LinkedIn no es mío. Es una red que me permite hacer contactos, observar lo que está pasando en mi mercado y aprovechar esas circunstancias para hacerme notar y ganar autoridad. Quien construye su negocio solo dentro de una plataforma ajena depende de reglas que no controla.",
+    "He entrenado a miles de personas en su uso, y puedo afirmar que quien aprende a usarla bien mejora sus resultados en prospección y en networking. Pero conviene decirlo desde el principio: esto es B2B. Aquí no se trata de llegar a muchas personas, sino de llegar directamente a la persona con la que quieres iniciar una relación de negocio y, después, llevar esa conversación a un terreno que sea tuyo.",
+    "Este libro reúne los pasos previos a ese momento. Son 50 tácticas básicas, de las mejores que he usado, organizadas para que puedas implementarlas una por una. Las fui reuniendo con los años, y hoy las aplico con herramientas digitales e inteligencia artificial, que hacen más rápido lo que antes hacía a mano. La herramienta cambió; el criterio sigue siendo tuyo.",
+    "No necesitas aplicarlas todas a la vez. Empieza por el autodiagnóstico, elige la fase que más necesitas y mide lo que cambia.",
+]
+for i, txt in enumerate(PROLOGO):
+    q = doc.add_paragraph()
+    q.paragraph_format.space_after = Pt(4)
+    q.paragraph_format.line_spacing = Pt(14)
+    q.paragraph_format.keep_with_next = i == len(PROLOGO) - 1
+    q.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if i:
+        q.paragraph_format.first_line_indent = Cm(0.5)
+    add_inline(q, txt)
+firma = doc.add_paragraph()
+firma.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+firma.paragraph_format.space_before = Pt(8)
+set_font(firma.add_run("Fernando de León Estrada"), FONT_SB, 10.5, False, False, AZUL_P)
 
 
 # ---------- Cuerpo del libro (numeración arábiga desde la Introducción) ----------
