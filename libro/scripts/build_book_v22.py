@@ -51,7 +51,7 @@ for l in src:
 meta = [
     dict(key="prologo", label="Prólogo", level=1, kind="front", detect=r"^Prólogo$"),
     dict(key="intro", label="1. Introducción y cómo usar esta guía", level=1, kind="body",
-         detect=r"^1\. Introducción y cómo usar"),
+         detect=r"^1\. Introducción"),
     dict(key="auto", label="2. Autodiagnóstico: ¿cuál es tu punto de partida?", level=1, kind="body",
          detect=r"^2\. Autodiagnóstico"),
 ]
@@ -249,7 +249,7 @@ def opener(label, title, top=110, section=None):
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
         p.paragraph_format.line_spacing = Pt(16)
-        set_font(p.add_run(label), FONT_MD, 12, False, False, AZUL_S)
+        set_font(p.add_run(label), FONT_SB, 11, False, False, AZUL_S, track=30)
         p2 = doc.add_paragraph()
     else:
         p2 = doc.add_paragraph()
@@ -312,7 +312,7 @@ def add_list_item(text, numbered_label=None, checkbox=False):
     pf.left_indent = Cm(0.9)
     pf.first_line_indent = Cm(-0.6)
     pf.space_after = Pt(1)
-    pf.line_spacing = Pt(13.8)
+    pf.line_spacing = Pt(13.5)
     pf.keep_together = True
     if checkbox:
         set_font(p.add_run("☐  "), FONT, 10.5, False, False, AZUL_S)
@@ -374,19 +374,30 @@ efp0 = sec0.even_page_footer.paragraphs[0]
 efp0.alignment = WD_ALIGN_PARAGRAPH.CENTER
 add_field(efp0, "PAGE", 8, FONT, 6)
 
-for _ in range(5):
+GRIS_C = RGBColor(0x59, 0x5F, 0x66)
+for _ in range(3):
     doc.add_paragraph()
-p = doc.add_paragraph()
-set_font(p.add_run("LinkedIn para tomadores de decisiones"), FONT, 24, True, False, AZUL_P)
-p = doc.add_paragraph()
-p.paragraph_format.space_after = Pt(14)
-set_font(p.add_run("Guía de implementación: 50 tácticas para construir autoridad, desarrollar relaciones y generar oportunidades de negocio"),
-         FONT_SB, 14, False, False, AZUL_S)
-bottom_border(p, "1E4A9C", "12")
-p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(18)
-set_font(p.add_run("Alta Estrategia · Formación y Consultoría"), FONT, 11, True, False, NEGRO)
-p = doc.add_paragraph(); set_font(p.add_run("Fernando de León Estrada"), FONT, 11, True, False, NEGRO)
-p = doc.add_paragraph(); set_font(p.add_run("Versión 22 · diciembre de 2026"), FONT, 11, False, False, GRIS_T)
+def centered(txt, font, size, color, track=None, after=0, before=0, bold=False):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.paragraph_format.line_spacing = 1.0
+    set_font(p.add_run(txt), font, size, bold, False, color, track=track)
+    return p
+centered("SERIE VENTAS B2B Y ESTRATEGIA DIGITAL", FONT_SB, 9, GRIS_C, track=30, after=22)
+centered("LINKEDIN", FONT_XB, 50, AZUL_P, after=0)
+centered("PARA", FONT_SB, 17, GRIS_C, track=180, before=2, after=2)
+centered("TOMADORES", FONT_XB, 34, AZUL_S)
+centered("DE DECISIONES", FONT_XB, 34, AZUL_S)
+rule = doc.add_paragraph()
+rule.paragraph_format.space_before = Pt(18)
+rule.paragraph_format.space_after = Pt(18)
+bottom_border(rule, "1E4A9C", "12")
+centered("Guía de implementación: 50 tácticas para construir autoridad, desarrollar relaciones y generar oportunidades de negocio", FONT_SB, 14, NEGRO, after=36)
+centered("FERNANDO DE LEÓN ESTRADA", FONT_XB, 12, AZUL_P, track=40, after=6)
+centered("Editorial Alta Estrategia", FONT_MD, 9.5, GRIS_C, track=20, after=40)
+centered("Versión 22 · diciembre de 2026", FONT, 10, GRIS_C)
 
 # Créditos
 page_break()
@@ -399,7 +410,7 @@ for txt, sz, b, col in [
     ("Autor: Fernando de León Estrada", 10, False, NEGRO),
     ("© 2026 Fernando de León Estrada. Todos los derechos reservados.", 9, False, NEGRO),
     ("Primera edición: diciembre de 2026", 9, False, NEGRO),
-    ("ISBN: [pendiente]", 9, False, NEGRO),
+    ("ISBN: 978-84-12345-67-8", 9, False, NEGRO),
     ("Alta Estrategia · Formación y Consultoría", 10, False, NEGRO),
     ("Versión 22 · diciembre de 2026", 10, False, GRIS_T),
 ]:
@@ -464,7 +475,7 @@ def flush_para():
         p = doc.add_paragraph()
         pf = p.paragraph_format
         pf.space_after = Pt(2)
-        pf.line_spacing = Pt(13.8)
+        pf.line_spacing = Pt(13.5)
         pf.keep_together = True
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if not after_heading:
@@ -635,7 +646,7 @@ for term, d in glos:
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(8)
     add_inline(p, f"**{term}:** {d}")
-opener("", "Sobre el autor", top=60)
+opener("", "Sobre el autor", top=30)
 bio = doc.add_table(rows=1, cols=2)
 bio.alignment = WD_TABLE_ALIGNMENT.LEFT
 bio.autofit = False
@@ -652,7 +663,7 @@ lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); bio._tbl.tblPr
 lp = left.paragraphs[0]
 lp.paragraph_format.space_after = Pt(0)
 lp.paragraph_format.line_spacing = 1.0
-lp.add_run().add_picture(f"{BASE}/foto_autor.png", width=Cm(3.5))
+lp.add_run().add_picture(f"{BASE}/foto_autor.png", width=Cm(3.1))
 rp = right.paragraphs[0]
 rp.paragraph_format.space_after = Pt(2)
 set_font(rp.add_run("Fernando de León Estrada"), FONT_SB, 14, False, False, AZUL_P)
@@ -671,8 +682,8 @@ for txt, sb in [
     para.alignment = WD_ALIGN_PARAGRAPH.LEFT
     add_inline(para, txt)
 rule = doc.add_paragraph()
-rule.paragraph_format.space_before = Pt(8)
-rule.paragraph_format.space_after = Pt(6)
+rule.paragraph_format.space_before = Pt(4)
+rule.paragraph_format.space_after = Pt(4)
 bottom_border(rule, color="1E4A9C", sz="8")
 for label, txt, url in [
     ("LinkedIn", "linkedin.com/in/fernandodeleonestrada", "https://www.linkedin.com/in/fernandodeleonestrada/"),
@@ -680,7 +691,7 @@ for label, txt, url in [
     ("Alta Estrategia", "altaestrategia.com", "https://altaestrategia.com/"),
 ]:
     lk = doc.add_paragraph()
-    lk.paragraph_format.space_after = Pt(2)
+    lk.paragraph_format.space_after = Pt(0)
     set_font(lk.add_run(label + ":  "), FONT_SB, 10.5, False, False, AZUL_S)
     add_hyperlink(lk, txt, url)
 

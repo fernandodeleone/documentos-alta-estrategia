@@ -31,7 +31,7 @@ def roman(k):
     return r
 
 
-intro = find(r"^1\. Introducción y cómo usar")
+intro = find(r"^1\. Introducción")
 res = {}
 missing = []
 for e in meta:
