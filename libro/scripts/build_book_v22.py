@@ -636,26 +636,53 @@ for term, d in glos:
     p.paragraph_format.space_after = Pt(8)
     add_inline(p, f"**{term}:** {d}")
 opener("", "Sobre el autor", top=60)
-foto = doc.add_paragraph()
-foto.paragraph_format.space_after = Pt(10)
-foto.paragraph_format.keep_with_next = True
-foto.paragraph_format.line_spacing = 1.0
-foto.add_run().add_picture(f"{BASE}/foto_autor.png", width=Cm(3.2))
-q = doc.add_paragraph()
-add_inline(q, "Fernando de León Estrada es consultor en Digital Selling y Estrategia Comercial, especializado en el diseño de sistemas de prospección, automatización y venta consultiva para equipos comerciales en Latinoamérica.")
-q1b = doc.add_paragraph()
-q1b.paragraph_format.space_before = Pt(8)
-add_inline(q1b, "Lidera Alta Estrategia, firma dedicada a transformar equipos de ventas mediante la integración de inteligencia artificial generativa, social selling y automatización de procesos comerciales. Su trabajo combina experiencia en marketing digital, educación ejecutiva y gestión de equipos de seguros con el desarrollo de estrategias medibles orientadas a resultados reales.")
-q1c = doc.add_paragraph()
-q1c.paragraph_format.space_before = Pt(8)
-add_inline(q1c, "Esta guía reúne el sistema que aplica con sus clientes para convertir LinkedIn en una herramienta de prospección y posicionamiento, no solo de presencia.")
-q2 = doc.add_paragraph()
-q2.paragraph_format.space_before = Pt(10)
-add_inline(q2, "**LinkedIn:** [linkedin.com/in/fernandodeleonestrada](https://www.linkedin.com/in/fernandodeleonestrada/)")
-q3 = doc.add_paragraph()
-add_inline(q3, "**Sitio personal:** [fernandodeleon.com](https://fernandodeleon.com/)")
-q4 = doc.add_paragraph()
-add_inline(q4, "**Alta Estrategia:** [altaestrategia.com](https://altaestrategia.com/)")
+bio = doc.add_table(rows=1, cols=2)
+bio.alignment = WD_TABLE_ALIGNMENT.LEFT
+bio.autofit = False
+left, right = bio.rows[0].cells
+for col, w in zip(bio.columns, (3.8, 7.4)):
+    col.width = Cm(w)
+for c, w in ((left, 3.8), (right, 7.4)):
+    c.width = Cm(w)
+tblW = bio._tbl.tblPr.find(qn("w:tblW"))
+if tblW is None:
+    tblW = OxmlElement("w:tblW"); bio._tbl.tblPr.append(tblW)
+tblW.set(qn("w:w"), str(int(11.2 / 2.54 * 1440))); tblW.set(qn("w:type"), "dxa")
+lay = OxmlElement("w:tblLayout"); lay.set(qn("w:type"), "fixed"); bio._tbl.tblPr.append(lay)
+lp = left.paragraphs[0]
+lp.paragraph_format.space_after = Pt(0)
+lp.paragraph_format.line_spacing = 1.0
+lp.add_run().add_picture(f"{BASE}/foto_autor.png", width=Cm(3.5))
+rp = right.paragraphs[0]
+rp.paragraph_format.space_after = Pt(2)
+set_font(rp.add_run("Fernando de León Estrada"), FONT_SB, 14, False, False, AZUL_P)
+rp2 = right.add_paragraph()
+rp2.paragraph_format.space_after = Pt(10)
+set_font(rp2.add_run("Digital Selling · Alta Estrategia"), FONT_MD, 9.5, False, False, AZUL_S)
+for txt, sb in [
+    ("Consultor especializado en el diseño de sistemas de prospección, automatización y venta consultiva para equipos comerciales en Latinoamérica.", 0),
+    ("Lidera Alta Estrategia, firma dedicada a transformar equipos de ventas mediante la integración de inteligencia artificial generativa, social selling y automatización de procesos comerciales. Su trabajo combina experiencia en marketing digital, educación ejecutiva y gestión de equipos de seguros con el desarrollo de estrategias medibles orientadas a resultados reales.", 8),
+    ("Esta guía reúne el sistema que aplica con sus clientes para convertir LinkedIn en una herramienta de prospección y posicionamiento, no solo de presencia.", 8),
+]:
+    para = right.add_paragraph()
+    para.paragraph_format.space_before = Pt(sb)
+    para.paragraph_format.space_after = Pt(0)
+    para.paragraph_format.line_spacing = Pt(15)
+    para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    add_inline(para, txt)
+rule = doc.add_paragraph()
+rule.paragraph_format.space_before = Pt(8)
+rule.paragraph_format.space_after = Pt(6)
+bottom_border(rule, color="1E4A9C", sz="8")
+for label, txt, url in [
+    ("LinkedIn", "linkedin.com/in/fernandodeleonestrada", "https://www.linkedin.com/in/fernandodeleonestrada/"),
+    ("Sitio personal", "fernandodeleon.com", "https://fernandodeleon.com/"),
+    ("Alta Estrategia", "altaestrategia.com", "https://altaestrategia.com/"),
+]:
+    lk = doc.add_paragraph()
+    lk.paragraph_format.space_after = Pt(2)
+    set_font(lk.add_run(label + ":  "), FONT_SB, 10.5, False, False, AZUL_S)
+    add_hyperlink(lk, txt, url)
 
 cp = doc.core_properties
 cp.title = "LinkedIn para tomadores de decisiones: Guía de implementación (libro)"
