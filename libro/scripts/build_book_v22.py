@@ -151,6 +151,9 @@ def add_inline(par, text, size=10.5, color=NEGRO, base_font=FONT, italic=False):
         m = LINK_RE.fullmatch(part)
         if m:
             add_hyperlink(par, m.group(1), m.group(2), size, base_font)
+            short = re.sub(r"^https?://(www\.)?", "", m.group(2)).rstrip("/")
+            if short not in m.group(1):
+                set_font(par.add_run(f" ({short})"), FONT, size - 1.5, False, False, GRIS_T)
             continue
         if part.startswith("**") and part.endswith("**"):
             set_font(par.add_run(part[2:-2]), FONT, size, True, italic, color)
@@ -396,25 +399,35 @@ rule.paragraph_format.space_after = Pt(18)
 bottom_border(rule, "1E4A9C", "12")
 centered("Guía de implementación: 50 tácticas para construir autoridad, desarrollar relaciones y generar oportunidades de negocio", FONT_SB, 14, NEGRO, after=36)
 centered("FERNANDO DE LEÓN ESTRADA", FONT_XB, 12, AZUL_P, track=40, after=6)
-centered("Editorial Alta Estrategia", FONT_MD, 9.5, GRIS_C, track=20, after=40)
-centered("Versión 22 · diciembre de 2026", FONT, 10, GRIS_C)
+centered("[SELLO EDITORIAL]", FONT_MD, 9.5, GRIS_C, track=20, after=40)
 
-# Créditos
+# Página legal (plantilla con marcadores para completar antes de publicar)
 page_break()
-for _ in range(14):
+LEGAL = [
+    ("[TÍTULO DEL LIBRO]", 10.5, True, AZUL_P, 0),
+    ("[SUBTÍTULO DEL LIBRO]", 9, False, NEGRO, 6),
+    ("© [AÑO] [NOMBRE DEL AUTOR]. Todos los derechos reservados.", 8.5, False, NEGRO, 0),
+    ("Primera edición: [MES] de [AÑO]", 8.5, False, NEGRO, 0),
+    ("Publicado por [SELLO EDITORIAL], [CIUDAD], [PAÍS]", 8.5, False, NEGRO, 0),
+    ("Contacto editorial: [CORREO O SITIO WEB DEL EDITOR]", 8.5, False, NEGRO, 6),
+    ("ISBN edición impresa: [ISBN PENDIENTE]", 8.5, False, NEGRO, 0),
+    ("ISBN edición digital: [ISBN DIGITAL PENDIENTE]", 8.5, False, NEGRO, 0),
+    ("Depósito legal: [DEPÓSITO LEGAL PENDIENTE]", 8.5, False, NEGRO, 6),
+    ("Diseño de portada: [RESPONSABLE DE PORTADA]", 8.5, False, NEGRO, 0),
+    ("Corrección de estilo: [CORRECTOR PENDIENTE]", 8.5, False, NEGRO, 0),
+    ("Impreso en [PAÍS DE IMPRESIÓN]", 8.5, False, NEGRO, 10),
+    ("Queda prohibida la reproducción total o parcial de esta obra, su almacenamiento en sistemas de recuperación y su transmisión por cualquier medio, electrónico, mecánico, fotocopia, grabación u otro, sin autorización previa y por escrito del titular de los derechos, salvo citas breves con fines de reseña o análisis que indiquen la fuente.", 8, False, NEGRO, 6),
+    ("LinkedIn, Sales Navigator, ChatGPT, Claude, Gemini, Google, HubSpot, Canva y las demás marcas mencionadas pertenecen a sus respectivos titulares. Esta obra es independiente y no está afiliada, patrocinada ni respaldada por LinkedIn Corporation ni por ninguna de esas empresas.", 8, False, NEGRO, 6),
+    ("Los ejemplos marcados como «ilustrativos», así como los nombres de personas y empresas que aparecen en ellos, son ficticios. Cualquier parecido con personas u organizaciones reales es coincidencia.", 8, False, NEGRO, 6),
+    ("Esta obra tiene fines informativos y formativos; sus tácticas no garantizan resultados comerciales específicos. Las funciones, condiciones de uso y políticas de LinkedIn y de las herramientas citadas cambian con frecuencia: verifica su vigencia, respeta las condiciones de uso de cada plataforma y cumple la normativa de protección de datos personales aplicable antes de implementarlas. Información vigente a [MES Y AÑO DE ÚLTIMA REVISIÓN].", 8, False, NEGRO, 6),
+    ("[DECLARACIÓN SOBRE EL USO DE HERRAMIENTAS DE INTELIGENCIA ARTIFICIAL EN LA ELABORACIÓN DE LA OBRA: CONFIRMAR CON EL AUTOR]", 8, False, GRIS_T, 0),
+]
+for _ in range(2):
     doc.add_paragraph()
-for txt, sz, b, col in [
-    ("LinkedIn para tomadores de decisiones", 12, True, AZUL_P),
-    ("Guía de implementación en 50 tácticas", 11, False, NEGRO),
-    ("", 11, False, NEGRO),
-    ("Autor: Fernando de León Estrada", 10, False, NEGRO),
-    ("© 2026 Fernando de León Estrada. Todos los derechos reservados.", 9, False, NEGRO),
-    ("Primera edición: diciembre de 2026", 9, False, NEGRO),
-    ("ISBN: 978-84-12345-67-8", 9, False, NEGRO),
-    ("Alta Estrategia · Formación y Consultoría", 10, False, NEGRO),
-    ("Versión 22 · diciembre de 2026", 10, False, GRIS_T),
-]:
+for txt, sz, b, col, after in LEGAL:
     q = doc.add_paragraph()
+    q.paragraph_format.space_after = Pt(after)
+    q.paragraph_format.line_spacing = Pt(sz + 3)
     set_font(q.add_run(txt), FONT, sz, b, False, col)
 
 # Índice
@@ -426,6 +439,7 @@ def toc_line(entry):
     pf.space_after = Pt(1)
     pf.left_indent = Cm(0 if lvl1 else 0.6)
     pf.tab_stops.add_tab_stop(Cm(11.2), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    pf.right_indent = Cm(0.9)
     page = pagemap.get(entry["key"], "")
     set_font(p.add_run(entry["label"] + "\t" + str(page)), FONT, 10.5 if lvl1 else 9.5, lvl1, False, NEGRO)
 
@@ -568,7 +582,7 @@ def render(lines):
                 ip = doc.add_paragraph(); ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 ip.paragraph_format.space_before = Pt(10); ip.paragraph_format.keep_with_next = True
                 ip.paragraph_format.line_spacing = 1.0
-                shape = ip.add_run().add_picture(pth, width=Cm(11.2))
+                shape = ip.add_run().add_picture(pth, width=Cm(8.6 if "esquema_perfil" in pth else 11.2))
                 shape._inline.docPr.set("descr", alt)
                 cp_ = doc.add_paragraph(); cp_.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 set_font(cp_.add_run(alt), FONT_LT, 8.5, False, True, GRIS_T)

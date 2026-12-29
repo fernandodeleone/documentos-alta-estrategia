@@ -67,6 +67,8 @@ Responde Sí o No después de revisar tu perfil y tu actividad de los últimos 3
 
 En texto: con 0 a 2 respuestas Sí, prioriza la Fase 1 (tácticas 1 a 17) y la Fase 2 (tácticas 18 a 25); con 3 respuestas Sí, desarrolla la Fase 3 (tácticas 26 a 36); con 4 o 5 respuestas Sí, fortalece las Fases 4 (tácticas 37 a 46) y 5 (tácticas 47 a 50) sin abandonar las anteriores.
 
+**Ruta rápida si tienes poco tiempo esta semana:** empieza por cinco tácticas de alto impacto y bajo esfuerzo: la 2 (titular), la 5 (URL pública), la 14 (acción de contacto explícita), la 18 (a quién quieres conocer) y la 19 (reactivar relaciones de confianza). Después vuelve a tu autodiagnóstico para elegir la fase completa.
+
 ---
 
 ## 3. Fase 1. Tu perfil: tu activo digital
@@ -149,19 +151,19 @@ En texto: las diez zonas son foto, portada, titular, ubicación, información de
 
 ### 4. Sustituye los adjetivos genéricos por evidencia verificable
 
-**Qué es y por qué importa.** Palabras como «innovador» o «líder estratégico» no diferencian a nadie. Respáldalas con hechos verificables: proyectos, métodos, cifras con período o testimonios auténticos.
+**Qué es y por qué importa.** «Innovador» o «líder estratégico» no diferencian a nadie. Respáldalos con hechos verificables: proyectos, métodos, cifras con período o testimonios auténticos.
 
 **Acciones de implementación**
 
-1. Lee tus secciones Acerca de y Experiencia y marca cada afirmación que describa una capacidad o cualidad.
-2. Pregunta qué situación concreta demuestra esa capacidad.
-3. Selecciona indicadores con contexto: período, punto de partida, alcance o condición.
-4. Guarda en un documento privado la fuente que respalda cada cifra publicada.
+1. En Acerca de y Experiencia, marca cada afirmación que describa una cualidad.
+2. Pregunta qué hecho concreto la demuestra.
+3. Usa indicadores con contexto: período, alcance o condición.
+4. Guarda en privado la fuente de cada cifra publicada.
 5. Elimina o reformula aquello que no puedas verificar.
 
-**Ejemplo aplicado (ilustrativo).** Sustituye «Experto en transformación digital» por «Lideré la implementación de un CRM y un proceso de seguimiento comercial en un equipo regional, integrando la capacitación y la revisión de indicadores».
+**Ejemplo aplicado (ilustrativo).** Sustituye «Experto en transformación digital» por «Lideré la implementación de un CRM y del seguimiento comercial en un equipo regional, con capacitación y revisión de indicadores».
 
-**Acción inmediata:** sustituir tres adjetivos de tu perfil por evidencias de proyectos reales.
+**Acción inmediata:** sustituir tres adjetivos de tu perfil por evidencias reales.
 
 **Acción asistida por IA:** Detectar qué afirmaciones de tu perfil carecen de evidencia.
 
@@ -169,11 +171,11 @@ En texto: las diez zonas son foto, portada, titular, ubicación, información de
 
 **Prompt para copiar:**
 
-> Actúa como editor de perfiles profesionales con criterio de verificación. Te pego mi sección Acerca de. Identifica cada afirmación que sea un adjetivo o una cualidad sin evidencia, como «experto», «líder» o «innovador». Para cada una, propón una pregunta que me ayude a encontrar un hecho verificable, sin inventar datos. Entrega una tabla con: frase original, tipo de afirmación y pregunta de evidencia.
+> Actúa como editor de perfiles profesionales con criterio de verificación. Te pego mi sección Acerca de. Identifica cada cualidad sin evidencia, como «experto», «líder» o «innovador», y propón una pregunta que me ayude a encontrar un hecho verificable, sin inventar datos. Entrega una tabla con: frase original, tipo de afirmación y pregunta de evidencia.
 
-**Indicador de implementación:** cada afirmación relevante puede sustentarse con una explicación, un documento autorizado o una referencia profesional.
+**Indicador de implementación:** cada afirmación relevante tiene un respaldo verificable.
 
-**Error que debes evitar:** inventar porcentajes, exagerar logros o divulgar información interna para parecer más competente.
+**Error que debes evitar:** inventar porcentajes, exagerar logros o divulgar información interna.
 
 ### 5. Personaliza tu URL pública y conviértela en un enlace profesional
 
@@ -672,31 +674,31 @@ La autoridad no surge de publicar con mayor frecuencia que los demás. Se constr
 
 ### 28. Participa con comentarios que enriquezcan la conversación
 
-**Qué es y por qué importa.** Un comentario fundamentado muestra tu criterio ante quien aún no te conoce. Debe aportar una idea propia, no funcionar como promoción.
+**Qué es y por qué importa.** Un comentario fundamentado muestra tu criterio a quien aún no te conoce. Debe aportar una idea propia, no promocionarte.
 
 **Acciones de implementación**
 
-1. Identifica publicaciones de clientes, pares y referentes que traten tu especialidad.
-2. Lee el contenido completo y analiza el aporte principal antes de responder.
-3. Estructura tu comentario: reconocimiento específico, aporte propio y ejemplo o pregunta pertinente.
-4. Evita autopromoción, enlaces innecesarios y afirmaciones que no puedas fundamentar.
-5. Regresa a la conversación cuando exista una respuesta y continúa el intercambio con naturalidad.
+1. Identifica publicaciones de clientes, pares y referentes.
+2. Lee el contenido completo antes de responder.
+3. Estructura: reconocimiento específico, aporte propio y ejemplo o pregunta.
+4. Evita autopromoción, enlaces y afirmaciones sin fundamento.
+5. Regresa cuando te respondan y continúa el intercambio.
 
-**Ejemplo aplicado (ilustrativo).** Ante un artículo sobre prospección: «Coincido en la importancia de la segmentación. Añadiría que la unidad de análisis no debería ser solo el contacto, sino la cuenta y sus distintos decisores».
+**Ejemplo aplicado (ilustrativo).** Ante un artículo sobre prospección: «Coincido en la importancia de segmentar. Añadiría que la unidad de análisis no es solo el contacto, sino la cuenta y sus decisores».
 
-**Acción inmediata:** redactar un comentario sustantivo en una publicación relevante.
+**Acción inmediata:** comentar hoy con un aporte propio.
 
-**Acción asistida por IA:** Preparar tres opciones de comentario sobre una publicación de tu especialidad.
+**Acción asistida por IA:** Preparar tres opciones de comentario sobre una publicación.
 
-**Herramienta sugerida:** ChatGPT o Claude (redacción y revisión).
+**Herramienta sugerida:** ChatGPT o Claude (redacción).
 
 **Prompt para copiar:**
 
-> Actúa como profesional con experiencia en mi especialidad que comenta con criterio en LinkedIn. Te pego la publicación completa, sin datos confidenciales. Redacta tres opciones de comentario de máximo 80 palabras con esta estructura: reconocimiento específico, aporte propio y pregunta o ejemplo. Evita autopromoción, enlaces y afirmaciones que no puedas sostener con lo que te proporciono.
+> Actúa como profesional de mi especialidad que comenta con criterio en LinkedIn. Te pego la publicación, sin datos confidenciales. Redacta tres opciones de comentario de máximo 80 palabras: reconocimiento específico, aporte propio y pregunta o ejemplo. Evita autopromoción, enlaces y afirmaciones que no puedas sostener con lo que te doy.
 
-**Indicador de implementación:** tres aportes útiles por semana como meta inicial, con registro de los intercambios más interesantes.
+**Indicador de implementación:** tres aportes útiles por semana, con registro de los intercambios más valiosos.
 
-**Error que debes evitar:** comentar frases genéricas en numerosas publicaciones únicamente para ganar visibilidad.
+**Error que debes evitar:** comentar frases genéricas en muchas publicaciones solo para ganar visibilidad.
 
 ### 29. Resuelve preguntas relacionadas con tu especialidad
 
