@@ -1,0 +1,671 @@
+import re, json, os, sys
+from docx import Document
+from docx.shared import Pt, Cm, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.section import WD_SECTION
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
+
+BASE = "/tmp/claude-0/s/703608120789/scratchpad"
+SRC = f"{BASE}/guia_v22.md"
+OUT = "/mnt/user-data/outputs/LinkedIn_para_tomadores_de_decisiones_Libro_v22.docx"
+META = f"{BASE}/toc_meta.json"
+BOOK = "LinkedIn para tomadores de decisiones"
+PAGEMAP = sys.argv[1] if len(sys.argv) > 1 else ""
+pagemap = json.load(open(PAGEMAP, encoding="utf-8")) if PAGEMAP and os.path.exists(PAGEMAP) else {}
+
+AZUL_P = RGBColor(0x00, 0x30, 0x87)
+AZUL_S = RGBColor(0x1E, 0x4A, 0x9C)
+NEGRO = RGBColor(0x1C, 0x25, 0x26)
+GRIS_T = RGBColor(0x9C, 0xA3, 0xAF)
+BLANCO = RGBColor(0xFF, 0xFF, 0xFF)
+FONT = "Montserrat"
+FONT_SB = "Montserrat SemiBold"
+FONT_XB = "Montserrat ExtraBold"
+FONT_MD = "Montserrat Medium"
+FONT_LT = "Montserrat Light"
+ITAL_RE = re.compile(r"(\b(?:prompts?|pipeline|networking|feed|checklist|social selling)\b)", re.I)
+
+PARTS = [
+    ("I", "Tu perfil: tu activo digital", 1, 17),
+    ("II", "Tu red: networking de alto valor", 18, 25),
+    ("III", "Tu interacción: autoridad y posicionamiento", 26, 36),
+    ("IV", "Tu negocio: convierte relaciones en oportunidades", 37, 46),
+    ("V", "Tu marca: reputación, medición y constancia", 47, 50),
+]
+ANEXOS = {
+    "A": "Plantillas listas para adaptar",
+    "B": "Herramientas, rutina y tablero de implementación",
+    "C": "Checklist imprimible de implementación",
+}
+
+src = open(SRC, encoding="utf-8").read().split("\n")
+titles = {}
+for l in src:
+    m = re.match(r"^### (\d+)\. (.*)$", l.strip())
+    if m:
+        titles[int(m.group(1))] = m.group(2).strip().replace("\\.", ".")
+
+# ---------- Metadatos del índice (para la paginación en dos pasadas) ----------
+meta = [
+    dict(key="prologo", label="Prólogo", level=1, kind="front", detect=r"^Prólogo$"),
+    dict(key="intro", label="1. Introducción y cómo usar esta guía", level=1, kind="body",
+         detect=r"^1\. Introducción y cómo usar"),
+    dict(key="auto", label="2. Autodiagnóstico: ¿cuál es tu punto de partida?", level=1, kind="body",
+         detect=r"^2\. Autodiagnóstico"),
+]
+for roman, ptitle, a, b in PARTS:
+    meta.append(dict(key="P" + roman, label=f"Parte {roman}. {ptitle}", level=1, kind="body",
+                     detect=rf"^Parte {roman}$"))
+    for n in range(a, b + 1):
+        t = titles[n]
+        meta.append(dict(key=f"T{n}", label=f"{n}. {t}", level=2, kind="body",
+                         detect=rf"^{n}\. {re.escape(t[:18])}"))
+meta.append(dict(key="epi", label="Epílogo", level=1, kind="body", detect=r"^Epílogo$"))
+for L, t in ANEXOS.items():
+    meta.append(dict(key="anexo" + L, label=f"Anexo {L}. {t}", level=1, kind="body", detect=rf"^Anexo {L}$"))
+meta.append(dict(key="glo", label="Glosario", level=1, kind="body", detect=r"^Glosario$"))
+meta.append(dict(key="autor", label="Sobre el autor", level=1, kind="body", detect=r"^Sobre el autor$"))
+json.dump(meta, open(META, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# ---------- Documento y helpers ----------
+doc = Document()
+
+def _settings_insert(tag, before_tags):
+    st = doc.settings.element
+    el = OxmlElement(tag)
+    for bt in before_tags:
+        ref = st.find(qn(bt))
+        if ref is not None:
+            ref.addprevious(el)
+            return
+    st.append(el)
+
+_settings_insert("w:mirrorMargins", ["w:defaultTabStop"])
+_dts = doc.settings.element.find(qn("w:defaultTabStop"))
+_ah = OxmlElement("w:autoHyphenation"); _ah.set(qn("w:val"), "true")
+_dts.addnext(_ah)
+_settings_insert("w:evenAndOddHeaders", ["w:hdrShapeDefaults", "w:footnotePr", "w:endnotePr", "w:compat"])
+
+normal = doc.styles["Normal"]
+normal.font.name = FONT
+normal.font.size = Pt(10.5)
+normal.font.color.rgb = NEGRO
+normal.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+normal.paragraph_format.line_spacing = Pt(15)
+normal.paragraph_format.space_after = Pt(6)
+
+
+def set_font(run, name=FONT, size=10.5, bold=False, italic=False, color=NEGRO, track=None):
+    run.font.name = name
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.italic = italic
+    run.font.color.rgb = color
+    rpr = run._element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = OxmlElement("w:rFonts")
+        rpr.append(rfonts)
+    for att in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(att), name)
+    if track:
+        sp = OxmlElement("w:spacing")
+        sp.set(qn("w:val"), str(track))
+        col = rpr.find(qn("w:color"))
+        if col is not None:
+            col.addnext(sp)
+        else:
+            rpr.append(sp)
+
+
+def add_hyperlink(par, display, url, size=10.5, base_font=FONT):
+    part = par.part
+    r_id = part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    hl = OxmlElement("w:hyperlink")
+    hl.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    rfonts = OxmlElement("w:rFonts")
+    for att in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+        rfonts.set(qn(att), base_font)
+    rpr.append(rfonts)
+    sz = OxmlElement("w:sz"); sz.set(qn("w:val"), str(int(size * 2))); rpr.append(sz)
+    col = OxmlElement("w:color"); col.set(qn("w:val"), "1E4A9C"); rpr.append(col)
+    u = OxmlElement("w:u"); u.set(qn("w:val"), "single"); rpr.append(u)
+    run.append(rpr)
+    t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = display
+    run.append(t)
+    hl.append(run)
+    par._p.append(hl)
+
+
+LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+
+
+def add_inline(par, text, size=10.5, color=NEGRO, base_font=FONT, italic=False):
+    for part in re.split(r"(\*\*.+?\*\*|\[[^\]]+\]\([^)]+\))", text):
+        if not part:
+            continue
+        m = LINK_RE.fullmatch(part)
+        if m:
+            add_hyperlink(par, m.group(1), m.group(2), size, base_font)
+            continue
+        if part.startswith("**") and part.endswith("**"):
+            set_font(par.add_run(part[2:-2]), FONT, size, True, italic, color)
+        else:
+            for seg in ITAL_RE.split(part):
+                if not seg:
+                    continue
+                is_term = bool(ITAL_RE.fullmatch(seg))
+                set_font(par.add_run(seg), base_font, size, False, italic or is_term, color)
+
+
+def bottom_border(par, color="1E4A9C", sz="8"):
+    ppr = par._p.get_or_add_pPr()
+    pbdr = OxmlElement("w:pBdr")
+    b = OxmlElement("w:bottom")
+    b.set(qn("w:val"), "single")
+    b.set(qn("w:sz"), sz)
+    b.set(qn("w:space"), "1")
+    b.set(qn("w:color"), color)
+    pbdr.append(b)
+    ppr.append(pbdr)
+
+
+def page_break():
+    p = doc.add_paragraph()
+    p.add_run().add_break(WD_BREAK.PAGE)
+
+
+def shade(cell, hex_color):
+    tcpr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), hex_color)
+    tcpr.append(shd)
+
+
+def add_field(par, instr, size=8.5, name=FONT, track=None):
+    r = par.add_run()
+    set_font(r, name, size, False, False, GRIS_T, track=track)
+    f1 = OxmlElement("w:fldChar"); f1.set(qn("w:fldCharType"), "begin")
+    it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = instr
+    f2 = OxmlElement("w:fldChar"); f2.set(qn("w:fldCharType"), "separate")
+    t = OxmlElement("w:t"); t.text = "1"
+    f3 = OxmlElement("w:fldChar"); f3.set(qn("w:fldCharType"), "end")
+    for el in (f1, it, f2, t, f3):
+        r._r.append(el)
+
+
+def set_pgnum(section, fmt, start):
+    sp = section._sectPr
+    el = sp.find(qn("w:pgNumType"))
+    if el is None:
+        el = OxmlElement("w:pgNumType")
+        sp.append(el)
+    el.set(qn("w:fmt"), fmt)
+    el.set(qn("w:start"), str(start))
+
+
+def h2(text):
+    """Título de capítulo (H1 de la especificación)."""
+    global after_heading
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(26)
+    pf.keep_with_next = True
+    pf.line_spacing = Pt(26)
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    set_font(p.add_run(text), FONT_XB, 22, False, False, AZUL_P)
+    after_heading = True
+
+
+def h3(text):
+    """Subtítulo secundario (H3 de la especificación)."""
+    global after_heading
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.space_before = Pt(14)
+    pf.space_after = Pt(10)
+    pf.keep_with_next = True
+    pf.line_spacing = Pt(15)
+    set_font(p.add_run(text), FONT_SB, 11, False, False, NEGRO)
+    after_heading = True
+
+
+def opener(label, title, top=110, section=None):
+    """Página de apertura de parte, anexo o epílogo."""
+    if section is None:
+        sep = doc.add_paragraph()
+        sep.paragraph_format.space_before = Pt(24)
+        sep.paragraph_format.space_after = Pt(0)
+        sep.paragraph_format.keep_with_next = True
+        bottom_border(sep, color="1E4A9C", sz="8")
+    else:
+        section()
+    if label:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(top)
+        p.paragraph_format.space_after = Pt(4)
+        p.paragraph_format.keep_with_next = True
+        p.paragraph_format.line_spacing = Pt(16)
+        set_font(p.add_run(label), FONT_MD, 12, False, False, AZUL_S)
+        p2 = doc.add_paragraph()
+    else:
+        p2 = doc.add_paragraph()
+        p2.paragraph_format.space_before = Pt(top)
+    p2.paragraph_format.space_after = Pt(26)
+    p2.paragraph_format.keep_with_next = True
+    p2.paragraph_format.line_spacing = Pt(26)
+    p2.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    set_font(p2.add_run(title), FONT_XB, 22, False, False, AZUL_P)
+    global after_heading
+    after_heading = True
+
+
+def add_table(rows):
+    header = [c.strip() for c in rows[0].strip().strip("|").split("|")]
+    body = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows[2:]]
+    ncols = len(header)
+    t = doc.add_table(rows=1 + len(body), cols=ncols)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.style = doc.styles["Table Grid"]
+    tblpr = t._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{edge}")
+        e.set(qn("w:val"), "single"); e.set(qn("w:sz"), "4")
+        e.set(qn("w:space"), "0"); e.set(qn("w:color"), "A8B0B8")
+        borders.append(e)
+    tblpr.append(borders)
+    for ci, h in enumerate(header):
+        cell = t.rows[0].cells[ci]
+        shade(cell, "003087")
+        cp = cell.paragraphs[0]
+        cp.paragraph_format.space_after = Pt(2)
+        set_font(cp.add_run(h.replace("**", "")), FONT, 9, True, False, BLANCO)
+        cp.paragraph_format.keep_with_next = True
+    for ri, row in enumerate(body, start=1):
+        for ci in range(ncols):
+            val = row[ci] if ci < len(row) else ""
+            cell = t.rows[ri].cells[ci]
+            if ri % 2 == 0:
+                shade(cell, "EEF0F2")
+            cp = cell.paragraphs[0]
+            cp.paragraph_format.space_after = Pt(2)
+            cp.paragraph_format.line_spacing = 1.0
+            cp.paragraph_format.keep_with_next = ri < len(body)
+            add_inline(cp, val, size=9)
+    for row in t.rows:
+        rp = row._tr.get_or_add_trPr()
+        cs = OxmlElement("w:cantSplit"); cs.set(qn("w:val"), "true"); rp.append(cs)
+    trpr = t.rows[0]._tr.get_or_add_trPr()
+    th = OxmlElement("w:tblHeader"); th.set(qn("w:val"), "true"); trpr.append(th)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+
+def add_list_item(text, numbered_label=None, checkbox=False):
+    global after_heading
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.left_indent = Cm(0.9)
+    pf.first_line_indent = Cm(-0.6)
+    pf.space_after = Pt(3)
+    pf.line_spacing = Pt(15)
+    pf.keep_together = True
+    if checkbox:
+        set_font(p.add_run("☐  "), FONT, 10.5, False, False, AZUL_S)
+    elif numbered_label:
+        set_font(p.add_run(numbered_label + "  "), FONT, 10.5, True, False, AZUL_S)
+    else:
+        set_font(p.add_run("•  "), FONT, 10.5, True, False, AZUL_S)
+    add_inline(p, text)
+    after_heading = False
+    return p
+
+
+def roman_ok(_):
+    return _
+
+
+
+def trim(sec):
+    sec.page_width = Cm(15.24)
+    sec.page_height = Cm(22.86)
+    sec.top_margin = Cm(1.8)
+    sec.bottom_margin = Cm(1.8)
+    sec.left_margin = Cm(2.2)   # interior (espejo)
+    sec.right_margin = Cm(1.8)  # exterior
+
+
+def clear_pgnum(sec):
+    el = sec._sectPr.find(qn("w:pgNumType"))
+    if el is not None:
+        sec._sectPr.remove(el)
+
+
+def style_section(sec, even_text):
+    trim(sec)
+    sec.different_first_page_header_footer = False
+    sec.header.is_linked_to_previous = False
+    hp = sec.header.paragraphs[0]; hp.text = ""; hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    set_font(hp.add_run(BOOK), FONT, 8, False, False, GRIS_T, track=6)
+    sec.even_page_header.is_linked_to_previous = False
+    ep = sec.even_page_header.paragraphs[0]; ep.text = ""; ep.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    set_font(ep.add_run(even_text), FONT, 8, False, False, GRIS_T, track=6)
+    sec.footer.is_linked_to_previous = False
+    fp = sec.footer.paragraphs[0]; fp.text = ""; fp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    add_field(fp, "PAGE", 8, FONT, 6)
+    sec.even_page_footer.is_linked_to_previous = False
+    efp = sec.even_page_footer.paragraphs[0]; efp.text = ""; efp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    add_field(efp, "PAGE", 8, FONT, 6)
+
+
+# ---------- Portada, créditos, índice, prólogo (sección de preliminares) ----------
+sec0 = doc.sections[0]
+trim(sec0)
+sec0.different_first_page_header_footer = True
+set_pgnum(sec0, "lowerRoman", 1)
+fp0 = sec0.footer.paragraphs[0]
+fp0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+add_field(fp0, "PAGE", 8, FONT, 6)
+efp0 = sec0.even_page_footer.paragraphs[0]
+efp0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+add_field(efp0, "PAGE", 8, FONT, 6)
+
+for _ in range(5):
+    doc.add_paragraph()
+p = doc.add_paragraph()
+set_font(p.add_run("LinkedIn para tomadores de decisiones"), FONT, 24, True, False, AZUL_P)
+p = doc.add_paragraph()
+p.paragraph_format.space_after = Pt(14)
+set_font(p.add_run("Guía de implementación: 50 tácticas para construir autoridad, desarrollar relaciones y generar oportunidades de negocio"),
+         FONT_SB, 14, False, False, AZUL_S)
+bottom_border(p, "1E4A9C", "12")
+p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(18)
+set_font(p.add_run("Alta Estrategia · Formación y Consultoría"), FONT, 11, True, False, NEGRO)
+p = doc.add_paragraph(); set_font(p.add_run("Fernando de León Estrada"), FONT, 11, True, False, NEGRO)
+p = doc.add_paragraph(); set_font(p.add_run("Versión 22 · diciembre de 2026"), FONT, 11, False, False, GRIS_T)
+
+# Créditos
+page_break()
+for _ in range(14):
+    doc.add_paragraph()
+for txt, sz, b, col in [
+    ("LinkedIn para tomadores de decisiones", 12, True, AZUL_P),
+    ("Guía de implementación en 50 tácticas", 11, False, NEGRO),
+    ("", 11, False, NEGRO),
+    ("Autor: Fernando de León Estrada", 10, False, NEGRO),
+    ("© 2026 Fernando de León Estrada. Todos los derechos reservados.", 9, False, NEGRO),
+    ("Primera edición: diciembre de 2026", 9, False, NEGRO),
+    ("ISBN: [pendiente]", 9, False, NEGRO),
+    ("Alta Estrategia · Formación y Consultoría", 10, False, NEGRO),
+    ("Versión 22 · diciembre de 2026", 10, False, GRIS_T),
+]:
+    q = doc.add_paragraph()
+    set_font(q.add_run(txt), FONT, sz, b, False, col)
+
+# Índice
+def toc_line(entry):
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    lvl1 = entry["level"] == 1
+    pf.space_before = Pt(5 if lvl1 else 0)
+    pf.space_after = Pt(1)
+    pf.left_indent = Cm(0 if lvl1 else 0.6)
+    pf.tab_stops.add_tab_stop(Cm(11.2), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    page = pagemap.get(entry["key"], "")
+    set_font(p.add_run(entry["label"] + "\t" + str(page)), FONT, 10.5 if lvl1 else 9.5, lvl1, False, NEGRO)
+
+
+page_break()
+h2("Índice")
+for e in meta:
+    toc_line(e)
+
+# Prólogo (preliminar, en numeración romana)
+page_break()
+h2("Prólogo")
+q = doc.add_paragraph()
+q.paragraph_format.space_after = Pt(0)
+
+
+# ---------- Cuerpo del libro (numeración arábiga desde la Introducción) ----------
+def start_body():
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    set_pgnum(sec, "decimal", 1)
+    style_section(sec, BOOK)
+
+
+def new_section(kind, even_text, label=None):
+    """kind: 'odd' para partes (página impar) o 'next' para el resto."""
+    sec = doc.add_section(WD_SECTION.ODD_PAGE if kind == "odd" else WD_SECTION.NEW_PAGE)
+    clear_pgnum(sec)
+    style_section(sec, even_text)
+
+
+para_buf = []
+after_heading = False
+_phase_group = []
+
+
+def flush_phase_group():
+    global _phase_group
+    if len(_phase_group) > 1:
+        for pr in _phase_group[:-1]:
+            pr.paragraph_format.keep_with_next = True
+    _phase_group = []
+
+
+def flush_para():
+    global para_buf, after_heading
+    if para_buf:
+        p = doc.add_paragraph()
+        pf = p.paragraph_format
+        pf.space_after = Pt(4)
+        pf.line_spacing = Pt(15)
+        pf.keep_together = True
+        p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        if not after_heading:
+            pf.first_line_indent = Cm(0.5)
+        txt = " ".join(x.strip() for x in para_buf)
+        if txt.startswith("**"):
+            pf.space_before = Pt(6)
+            pf.keep_with_next = txt.rstrip().endswith(":**")
+        add_inline(p, txt)
+        para_buf = []
+        after_heading = False
+
+
+def handle_h2(t):
+    if t.startswith("1. Introducción"):
+        start_body()
+        h2(t)
+        return
+    if t.startswith("2. Autodiagnóstico"):
+        page_break()
+        h2(t)
+        return
+    m = re.match(r"(\d+)\. Fase (\d)", t)
+    if m:
+        roman, ptitle, _, _ = PARTS[int(m.group(2)) - 1]
+        opener("Parte " + roman, ptitle,
+               section=lambda: new_section("odd", f"Parte {roman} · {ptitle}"))
+        return
+    if t.startswith("8. Plantillas"):
+        opener("Anexo A", ANEXOS["A"])
+    elif t.startswith("9. Herramientas"):
+        opener("Anexo B", ANEXOS["B"])
+    elif t.startswith("10. Checklist"):
+        opener("Anexo C", ANEXOS["C"])
+    else:
+        page_break()
+        h2(t)
+
+
+def h2_tactic(text):
+    """Subtítulo principal (H2 de la especificación)."""
+    global after_heading
+    sep = doc.add_paragraph()
+    sep.paragraph_format.space_before = Pt(20)
+    sep.paragraph_format.space_after = Pt(0)
+    sep.paragraph_format.keep_with_next = True
+    bottom_border(sep, color="C7CCD1", sz="6")
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.space_before = Pt(16)
+    pf.space_after = Pt(14)
+    pf.keep_with_next = True
+    pf.line_spacing = Pt(18)
+    m = re.match(r"^(\d+\.)\s+(.*)$", text)
+    if m:
+        set_font(p.add_run(m.group(1) + "  "), FONT, 14, True, False, AZUL_S)
+        set_font(p.add_run(m.group(2)), FONT_SB, 14, False, False, AZUL_S)
+    else:
+        set_font(p.add_run(text), FONT_SB, 14, False, False, AZUL_S)
+    after_heading = True
+
+
+def render(lines):
+    global para_buf
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        s = line.strip()
+        if s == "" or s == "---":
+            flush_para(); i += 1; continue
+        if s.startswith("## "):
+            flush_para(); flush_phase_group(); handle_h2(s[3:]); i += 1; continue
+        if s.startswith("!["):
+            flush_para()
+            mm = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", s)
+            if mm:
+                alt, pth = mm.group(1), mm.group(2)
+                ip = doc.add_paragraph(); ip.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                ip.paragraph_format.space_before = Pt(10); ip.paragraph_format.keep_with_next = True
+                ip.paragraph_format.line_spacing = 1.0
+                shape = ip.add_run().add_picture(pth, width=Cm(11.2))
+                shape._inline.docPr.set("descr", alt)
+                cp_ = doc.add_paragraph(); cp_.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                set_font(cp_.add_run(alt), FONT_LT, 8.5, False, True, GRIS_T)
+            i += 1; continue
+        if s.startswith("### "):
+            flush_para(); flush_phase_group()
+            if re.match(r"### \d+\. ", s):
+                h2_tactic(s[4:].replace("\\.", "."))
+            else:
+                h3(s[4:].replace("\\.", "."))
+            i += 1; continue
+        if s.startswith("|"):
+            flush_para()
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append(lines[i].strip()); i += 1
+            add_table(rows); continue
+        if s.startswith(">"):
+            flush_para()
+            qbuf = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                t_ = lines[i].strip()[1:].strip()
+                if t_:
+                    qbuf.append(t_)
+                i += 1
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(0.6)
+            p.paragraph_format.right_indent = Cm(0.3)
+            p.paragraph_format.space_after = Pt(8)
+            p.paragraph_format.line_spacing = Pt(14)
+            p.paragraph_format.keep_together = True
+            p.paragraph_format.space_before = Pt(4)
+            pPr = p._p.get_or_add_pPr()
+            shd = OxmlElement("w:shd")
+            shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), "F3F5F7")
+            pPr.append(shd)
+            add_inline(p, " ".join(qbuf), size=10, color=NEGRO, base_font=FONT, italic=False)
+            after_heading = False
+            continue
+        m_cb = re.match(r"^- \[ \] (.*)$", s)
+        if m_cb:
+            flush_para()
+            _phase_group.append(add_list_item(m_cb.group(1).replace("\\.", "."), checkbox=True))
+            i += 1; continue
+        m_num = re.match(r"^(\d+)\.\s+(.*)$", s)
+        if m_num:
+            flush_para(); add_list_item(m_num.group(2), numbered_label=m_num.group(1) + "."); i += 1; continue
+        if s.startswith("- "):
+            flush_para(); add_list_item(s[2:]); i += 1; continue
+        para_buf.append(line)
+        i += 1
+    flush_para()
+    flush_phase_group()
+
+
+idx8 = next(i for i, l in enumerate(src) if l.startswith("## 8. Plantillas"))
+idxc = next(i for i, l in enumerate(src) if l.startswith("**Compromisos de aplicación:**"))
+idx1 = next(i for i, l in enumerate(src) if l.startswith("## 1. Introducción"))
+render(src[idx1:idx8])                  # introducción, autodiagnóstico y partes I–V
+opener("", "Epílogo", section=lambda: new_section("next", "Epílogo y anexos"))  # compromisos de aplicación
+render(src[idxc:])
+render(src[idx8:idxc])                  # anexos A, B y C (checklist)
+opener("", "Glosario", section=lambda: new_section("next", "Epílogo y anexos"))
+glos = [
+    ("Acerca de", "sección del perfil donde se resume la especialidad y la propuesta de valor del profesional."),
+    ("Analíticas", "datos que LinkedIn ofrece sobre publicaciones y visitas al perfil, usados para observar exposición e interés."),
+    ("Autoridad (profesional)", "reconocimiento que una audiencia otorga a quien demuestra conocimiento y resultados de forma sostenida, no por autoproclamación."),
+    ("Cadencia editorial", "ritmo de publicación sostenible en el tiempo, preferible a la intensidad ocasional."),
+    ("Cohorte", "grupo de contactos o acciones medidos en el mismo período, para comparar resultados con equivalencia."),
+    ("CRM", "sistema para registrar cuentas, contactos, oportunidades y seguimientos. Por ejemplo, HubSpot."),
+    ("Decisor", "persona con autoridad para aprobar una compra o una alianza."),
+    ("Destacado", "sección del perfil donde se muestran publicaciones, casos o recursos seleccionados."),
+    ("Entregable", "resultado concreto y verificable de una acción, distinto de haber leído o planeado algo."),
+    ("Evidencia verificable", "dato o resultado que un tercero puede confirmar, en contraste con una afirmación genérica."),
+    ("Feed", "flujo de publicaciones que aparece en la página de inicio de LinkedIn."),
+    ("Hashtag", "etiqueta que agrupa publicaciones por tema; útil solo cuando aporta contexto real a la audiencia."),
+    ("Impresiones", "número de veces que una publicación se muestra; indica exposición, no impacto comercial."),
+    ("Indicador de implementación", "evidencia bajo control del lector que permite verificar si una táctica se aplicó, más allá de haberla leído."),
+    ("Mapa de cuenta", "documento que identifica los roles y relaciones dentro de una empresa objetivo."),
+    ("Nicho", "segmento de audiencia definido con precisión por función, sector o necesidad, en lugar de un público genérico."),
+    ("Pipeline", "conjunto de oportunidades abiertas, clasificadas por etapa."),
+    ("Posicionamiento", "idea específica que una audiencia asocia con una persona cuando surge una necesidad relacionada."),
+    ("Prospección", "proceso de identificar e investigar cuentas o contactos relevantes antes de iniciar una conversación comercial."),
+    ("Reunión calificada", "reunión con un contacto cuya necesidad, autoridad o influencia están confirmadas y cuyo propósito está definido."),
+    ("Sales Navigator", "herramienta de búsqueda avanzada de LinkedIn orientada a ventas, con funciones de pago."),
+    ("Tasa de aceptación", "invitaciones aceptadas entre invitaciones enviadas de una misma cohorte, expresado en porcentaje."),
+    ("Tasa de conversión", "proporción entre dos etapas de un proceso (por ejemplo, de conversaciones a reuniones), expresada en porcentaje."),
+    ("Titular", "línea del perfil, visible en búsquedas y comentarios, que debe explicar a quién ayuda el profesional y qué resultado obtiene."),
+    ("URL pública", "dirección personalizable del perfil de LinkedIn, más profesional que la URL numérica predeterminada."),
+    ("Visitas al perfil", "número de personas que visitaron el perfil en un período; indica interés, no intención de compra."),
+]
+for term, d in glos:
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(8)
+    add_inline(p, f"**{term}:** {d}")
+opener("", "Sobre el autor")
+q = doc.add_paragraph()
+add_inline(q, "Fernando de León Estrada es consultor en Digital Selling y Estrategia Comercial, especializado en el diseño de sistemas de prospección, automatización y venta consultiva para equipos comerciales en Latinoamérica.")
+q1b = doc.add_paragraph()
+q1b.paragraph_format.space_before = Pt(8)
+add_inline(q1b, "Lidera Alta Estrategia, firma dedicada a transformar equipos de ventas mediante la integración de inteligencia artificial generativa, social selling y automatización de procesos comerciales. Su trabajo combina experiencia en marketing digital, educación ejecutiva y gestión de equipos de seguros con el desarrollo de estrategias medibles orientadas a resultados reales.")
+q1c = doc.add_paragraph()
+q1c.paragraph_format.space_before = Pt(8)
+add_inline(q1c, "Esta guía reúne el sistema que aplica con sus clientes para convertir LinkedIn en una herramienta de prospección y posicionamiento, no solo de presencia.")
+q2 = doc.add_paragraph()
+q2.paragraph_format.space_before = Pt(10)
+add_inline(q2, "**LinkedIn:** [linkedin.com/in/fernandodeleonestrada](https://www.linkedin.com/in/fernandodeleonestrada/)")
+q3 = doc.add_paragraph()
+add_inline(q3, "**Sitio personal:** [fernandodeleon.com](https://fernandodeleon.com/)")
+q4 = doc.add_paragraph()
+add_inline(q4, "**Alta Estrategia:** [altaestrategia.com](https://altaestrategia.com/)")
+
+cp = doc.core_properties
+cp.title = "LinkedIn para tomadores de decisiones: Guía de implementación (libro)"
+cp.author = "Fernando de León Estrada"
+cp.subject = "Alta Estrategia · Formación y Consultoría"
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+doc.save(OUT)
+print("OK", OUT, "entradas índice:", len(meta), "con página:", sum(1 for e in meta if e["key"] in pagemap))
