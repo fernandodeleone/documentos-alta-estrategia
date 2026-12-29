@@ -210,11 +210,12 @@ def set_pgnum(section, fmt, start):
     el.set(qn("w:start"), str(start))
 
 
-def h2(text):
+def h2(text, new_page=False):
     """Título de capítulo (H1 de la especificación)."""
     global after_heading
     p = doc.add_paragraph()
     pf = p.paragraph_format
+    pf.page_break_before = new_page
     pf.space_before = Pt(0)
     pf.space_after = Pt(26)
     pf.keep_with_next = True
@@ -239,16 +240,11 @@ def h3(text):
 
 def opener(label, title, top=110, section=None):
     """Página de apertura de parte, anexo o epílogo."""
-    if section is None:
-        sep = doc.add_paragraph()
-        sep.paragraph_format.space_before = Pt(24)
-        sep.paragraph_format.space_after = Pt(0)
-        sep.paragraph_format.keep_with_next = True
-        bottom_border(sep, color="1E4A9C", sz="8")
-    else:
+    if section is not None:
         section()
     if label:
         p = doc.add_paragraph()
+        p.paragraph_format.page_break_before = section is None
         p.paragraph_format.space_before = Pt(top)
         p.paragraph_format.space_after = Pt(4)
         p.paragraph_format.keep_with_next = True
@@ -257,6 +253,7 @@ def opener(label, title, top=110, section=None):
         p2 = doc.add_paragraph()
     else:
         p2 = doc.add_paragraph()
+        p2.paragraph_format.page_break_before = section is None
         p2.paragraph_format.space_before = Pt(top)
     p2.paragraph_format.space_after = Pt(26)
     p2.paragraph_format.keep_with_next = True
@@ -314,8 +311,8 @@ def add_list_item(text, numbered_label=None, checkbox=False):
     pf = p.paragraph_format
     pf.left_indent = Cm(0.9)
     pf.first_line_indent = Cm(-0.6)
-    pf.space_after = Pt(3)
-    pf.line_spacing = Pt(15)
+    pf.space_after = Pt(1)
+    pf.line_spacing = Pt(13.8)
     pf.keep_together = True
     if checkbox:
         set_font(p.add_run("☐  "), FONT, 10.5, False, False, AZUL_S)
@@ -337,7 +334,7 @@ def trim(sec):
     sec.page_width = Cm(15.24)
     sec.page_height = Cm(22.86)
     sec.top_margin = Cm(1.8)
-    sec.bottom_margin = Cm(1.8)
+    sec.bottom_margin = Cm(1.5)
     sec.left_margin = Cm(2.2)   # interior (espejo)
     sec.right_margin = Cm(1.8)  # exterior
 
@@ -443,7 +440,7 @@ def start_body():
 
 def new_section(kind, even_text, label=None):
     """kind: 'odd' para partes (página impar) o 'next' para el resto."""
-    sec = doc.add_section(WD_SECTION.ODD_PAGE if kind == "odd" else WD_SECTION.NEW_PAGE)
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
     clear_pgnum(sec)
     style_section(sec, even_text)
 
@@ -466,15 +463,15 @@ def flush_para():
     if para_buf:
         p = doc.add_paragraph()
         pf = p.paragraph_format
-        pf.space_after = Pt(4)
-        pf.line_spacing = Pt(15)
+        pf.space_after = Pt(2)
+        pf.line_spacing = Pt(13.8)
         pf.keep_together = True
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if not after_heading:
             pf.first_line_indent = Cm(0.5)
         txt = " ".join(x.strip() for x in para_buf)
         if txt.startswith("**"):
-            pf.space_before = Pt(6)
+            pf.space_before = Pt(3)
             pf.keep_with_next = txt.rstrip().endswith(":**")
         add_inline(p, txt)
         para_buf = []
@@ -487,8 +484,7 @@ def handle_h2(t):
         h2(t)
         return
     if t.startswith("2. Autodiagnóstico"):
-        page_break()
-        h2(t)
+        h2(t, new_page=True)
         return
     m = re.match(r"(\d+)\. Fase (\d)", t)
     if m:
@@ -503,22 +499,17 @@ def handle_h2(t):
     elif t.startswith("10. Checklist"):
         opener("Anexo C", ANEXOS["C"])
     else:
-        page_break()
-        h2(t)
+        h2(t, new_page=True)
 
 
-def h2_tactic(text):
+def h2_tactic(text, new_page=False):
     """Subtítulo principal (H2 de la especificación)."""
     global after_heading
-    sep = doc.add_paragraph()
-    sep.paragraph_format.space_before = Pt(20)
-    sep.paragraph_format.space_after = Pt(0)
-    sep.paragraph_format.keep_with_next = True
-    bottom_border(sep, color="C7CCD1", sz="6")
     p = doc.add_paragraph()
     pf = p.paragraph_format
-    pf.space_before = Pt(16)
-    pf.space_after = Pt(14)
+    pf.page_break_before = new_page
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(10)
     pf.keep_with_next = True
     pf.line_spacing = Pt(18)
     m = re.match(r"^(\d+\.)\s+(.*)$", text)
@@ -556,7 +547,7 @@ def render(lines):
         if s.startswith("### "):
             flush_para(); flush_phase_group()
             if re.match(r"### \d+\. ", s):
-                h2_tactic(s[4:].replace("\\.", "."))
+                h2_tactic(s[4:].replace("\\.", "."), new_page=True)
             else:
                 h3(s[4:].replace("\\.", "."))
             i += 1; continue
