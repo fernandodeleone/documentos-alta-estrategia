@@ -1,0 +1,450 @@
+[
+ {
+  "key": "prologo",
+  "label": "Prólogo",
+  "level": 1,
+  "kind": "front",
+  "detect": "^Prólogo$"
+ },
+ {
+  "key": "intro",
+  "label": "1. Introducción y cómo usar esta guía",
+  "level": 1,
+  "kind": "body",
+  "detect": "^1\\. Introducción y cómo usar"
+ },
+ {
+  "key": "auto",
+  "label": "2. Autodiagnóstico: ¿cuál es tu punto de partida?",
+  "level": 1,
+  "kind": "body",
+  "detect": "^2\\. Autodiagnóstico"
+ },
+ {
+  "key": "PI",
+  "label": "Parte I. Tu perfil: tu activo digital",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Parte I$"
+ },
+ {
+  "key": "T1",
+  "label": "1. Lleva tu perfil al máximo nivel de completitud y coherencia",
+  "level": 2,
+  "kind": "body",
+  "detect": "^1\\. Lleva\\ tu\\ perfil\\ al"
+ },
+ {
+  "key": "T2",
+  "label": "2. Redacta un titular que explique a quién ayudas y qué valor aportas",
+  "level": 2,
+  "kind": "body",
+  "detect": "^2\\. Redacta\\ un\\ titular"
+ },
+ {
+  "key": "T3",
+  "label": "3. Describe resultados y contribuciones, no únicamente responsabilidades",
+  "level": 2,
+  "kind": "body",
+  "detect": "^3\\. Describe\\ resultado"
+ },
+ {
+  "key": "T4",
+  "label": "4. Sustituye los adjetivos genéricos por evidencia verificable",
+  "level": 2,
+  "kind": "body",
+  "detect": "^4\\. Sustituye\\ los\\ adje"
+ },
+ {
+  "key": "T5",
+  "label": "5. Personaliza tu URL pública y conviértela en un enlace profesional",
+  "level": 2,
+  "kind": "body",
+  "detect": "^5\\. Personaliza\\ tu\\ URL"
+ },
+ {
+  "key": "T6",
+  "label": "6. Incorpora las palabras clave que utilizaría tu cliente",
+  "level": 2,
+  "kind": "body",
+  "detect": "^6\\. Incorpora\\ las\\ pala"
+ },
+ {
+  "key": "T7",
+  "label": "7. Prioriza y valida tus aptitudes más relevantes",
+  "level": 2,
+  "kind": "body",
+  "detect": "^7\\. Prioriza\\ y\\ valida\\ "
+ },
+ {
+  "key": "T8",
+  "label": "8. Convierte la sección Destacado en un portafolio de evidencia",
+  "level": 2,
+  "kind": "body",
+  "detect": "^8\\. Convierte\\ la\\ secci"
+ },
+ {
+  "key": "T9",
+  "label": "9. Construye una trayectoria profesional completa y pertinente",
+  "level": 2,
+  "kind": "body",
+  "detect": "^9\\. Construye\\ una\\ tray"
+ },
+ {
+  "key": "T10",
+  "label": "10. Conecta el perfil con una página que facilite el contacto",
+  "level": 2,
+  "kind": "body",
+  "detect": "^10\\. Conecta\\ el\\ perfil\\ "
+ },
+ {
+  "key": "T11",
+  "label": "11. Revisa la visibilidad pública y protege tus datos",
+  "level": 2,
+  "kind": "body",
+  "detect": "^11\\. Revisa\\ la\\ visibili"
+ },
+ {
+  "key": "T12",
+  "label": "12. Audita tu presencia cuando alguien busca tu nombre en Google",
+  "level": 2,
+  "kind": "body",
+  "detect": "^12\\. Audita\\ tu\\ presenci"
+ },
+ {
+  "key": "T13",
+  "label": "13. Vincula tu experiencia a la página oficial de tu empresa",
+  "level": 2,
+  "kind": "body",
+  "detect": "^13\\. Vincula\\ tu\\ experie"
+ },
+ {
+  "key": "T14",
+  "label": "14. Facilita una acción de contacto explícita",
+  "level": 2,
+  "kind": "body",
+  "detect": "^14\\. Facilita\\ una\\ acció"
+ },
+ {
+  "key": "T15",
+  "label": "15. Verifica información profesional antes de tomar decisiones",
+  "level": 2,
+  "kind": "body",
+  "detect": "^15\\. Verifica\\ informaci"
+ },
+ {
+  "key": "T16",
+  "label": "16. Optimiza la experiencia de tu perfil desde el teléfono",
+  "level": 2,
+  "kind": "body",
+  "detect": "^16\\. Optimiza\\ la\\ experi"
+ },
+ {
+  "key": "T17",
+  "label": "17. Mantén el perfil actualizado con una revisión mensual",
+  "level": 2,
+  "kind": "body",
+  "detect": "^17\\. Mantén\\ el\\ perfil\\ a"
+ },
+ {
+  "key": "PII",
+  "label": "Parte II. Tu red: networking de alto valor",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Parte II$"
+ },
+ {
+  "key": "T18",
+  "label": "18. Define con precisión a quién quieres conocer",
+  "level": 2,
+  "kind": "body",
+  "detect": "^18\\. Define\\ con\\ precisi"
+ },
+ {
+  "key": "T19",
+  "label": "19. Reactiva tus relaciones profesionales de confianza",
+  "level": 2,
+  "kind": "body",
+  "detect": "^19\\. Reactiva\\ tus\\ relac"
+ },
+ {
+  "key": "T20",
+  "label": "20. Conecta con pares ejecutivos de otras organizaciones",
+  "level": 2,
+  "kind": "body",
+  "detect": "^20\\. Conecta\\ con\\ pares\\ "
+ },
+ {
+  "key": "T21",
+  "label": "21. Evalúa las solicitudes de conexión con criterios claros",
+  "level": 2,
+  "kind": "body",
+  "detect": "^21\\. Evalúa\\ las\\ solicit"
+ },
+ {
+  "key": "T22",
+  "label": "22. Personaliza las invitaciones que tengan valor estratégico",
+  "level": 2,
+  "kind": "body",
+  "detect": "^22\\. Personaliza\\ las\\ in"
+ },
+ {
+  "key": "T23",
+  "label": "23. Mantén un ritmo de invitaciones deliberado y sostenible",
+  "level": 2,
+  "kind": "body",
+  "detect": "^23\\. Mantén\\ un\\ ritmo\\ de"
+ },
+ {
+  "key": "T24",
+  "label": "24. Organiza y cultiva tus 20 relaciones estratégicas",
+  "level": 2,
+  "kind": "body",
+  "detect": "^24\\. Organiza\\ y\\ cultiva"
+ },
+ {
+  "key": "T25",
+  "label": "25. Amplía tu perspectiva siguiendo referentes de otros sectores",
+  "level": 2,
+  "kind": "body",
+  "detect": "^25\\. Amplía\\ tu\\ perspect"
+ },
+ {
+  "key": "PIII",
+  "label": "Parte III. Tu interacción: autoridad y posicionamiento",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Parte III$"
+ },
+ {
+  "key": "T26",
+  "label": "26. Establece una cadencia editorial sostenible",
+  "level": 2,
+  "kind": "body",
+  "detect": "^26\\. Establece\\ una\\ cade"
+ },
+ {
+  "key": "T27",
+  "label": "27. Diseña encuestas que planteen preguntas relevantes",
+  "level": 2,
+  "kind": "body",
+  "detect": "^27\\. Diseña\\ encuestas\\ q"
+ },
+ {
+  "key": "T28",
+  "label": "28. Participa con comentarios que enriquezcan la conversación",
+  "level": 2,
+  "kind": "body",
+  "detect": "^28\\. Participa\\ con\\ come"
+ },
+ {
+  "key": "T29",
+  "label": "29. Resuelve preguntas relacionadas con tu especialidad",
+  "level": 2,
+  "kind": "body",
+  "detect": "^29\\. Resuelve\\ preguntas"
+ },
+ {
+  "key": "T30",
+  "label": "30. Participa en comunidades profesionales pertinentes",
+  "level": 2,
+  "kind": "body",
+  "detect": "^30\\. Participa\\ en\\ comun"
+ },
+ {
+  "key": "T31",
+  "label": "31. Solicita perspectivas con preguntas concretas y genuinas",
+  "level": 2,
+  "kind": "body",
+  "detect": "^31\\. Solicita\\ perspecti"
+ },
+ {
+  "key": "T32",
+  "label": "32. Reconoce los logros de otros de manera específica",
+  "level": 2,
+  "kind": "body",
+  "detect": "^32\\. Reconoce\\ los\\ logro"
+ },
+ {
+  "key": "T33",
+  "label": "33. Solicita recomendaciones profesionales escritas",
+  "level": 2,
+  "kind": "body",
+  "detect": "^33\\. Solicita\\ recomenda"
+ },
+ {
+  "key": "T34",
+  "label": "34. Gánate las recomendaciones mediante resultados y buenas experiencias",
+  "level": 2,
+  "kind": "body",
+  "detect": "^34\\. Gánate\\ las\\ recomen"
+ },
+ {
+  "key": "T35",
+  "label": "35. Escucha activamente las necesidades de tu mercado",
+  "level": 2,
+  "kind": "body",
+  "detect": "^35\\. Escucha\\ activament"
+ },
+ {
+  "key": "T36",
+  "label": "36. Convierte tu feed en un radar de inteligencia comercial",
+  "level": 2,
+  "kind": "body",
+  "detect": "^36\\. Convierte\\ tu\\ feed\\ "
+ },
+ {
+  "key": "PIV",
+  "label": "Parte IV. Tu negocio: convierte relaciones en oportunidades",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Parte IV$"
+ },
+ {
+  "key": "T37",
+  "label": "37. Integra LinkedIn como punto de verificación de tu ecosistema digital",
+  "level": 2,
+  "kind": "body",
+  "detect": "^37\\. Integra\\ LinkedIn\\ c"
+ },
+ {
+  "key": "T38",
+  "label": "38. Crea contenidos dirigidos a un nicho y una necesidad concreta",
+  "level": 2,
+  "kind": "body",
+  "detect": "^38\\. Crea\\ contenidos\\ di"
+ },
+ {
+  "key": "T39",
+  "label": "39. Distribuye tu perfil en los espacios donde ya existe confianza",
+  "level": 2,
+  "kind": "body",
+  "detect": "^39\\. Distribuye\\ tu\\ perf"
+ },
+ {
+  "key": "T40",
+  "label": "40. Prepara cada reunión con investigación de la cuenta",
+  "level": 2,
+  "kind": "body",
+  "detect": "^40\\. Prepara\\ cada\\ reuni"
+ },
+ {
+  "key": "T41",
+  "label": "41. Convierte la conversación en una propuesta de diagnóstico",
+  "level": 2,
+  "kind": "body",
+  "detect": "^41\\. Convierte\\ la\\ conve"
+ },
+ {
+  "key": "T42",
+  "label": "42. Inicia conversaciones comerciales sin vender en el primer mensaje",
+  "level": 2,
+  "kind": "body",
+  "detect": "^42\\. Inicia\\ conversacio"
+ },
+ {
+  "key": "T43",
+  "label": "43. Realiza análisis competitivo ético y orientado a decisiones",
+  "level": 2,
+  "kind": "body",
+  "detect": "^43\\. Realiza\\ análisis\\ c"
+ },
+ {
+  "key": "T44",
+  "label": "44. Utiliza encuestas para validar hipótesis de negocio",
+  "level": 2,
+  "kind": "body",
+  "detect": "^44\\. Utiliza\\ encuestas\\ "
+ },
+ {
+  "key": "T45",
+  "label": "45. Identifica a los conectores y roles clave dentro de las cuentas objetivo",
+  "level": 2,
+  "kind": "body",
+  "detect": "^45\\. Identifica\\ a\\ los\\ c"
+ },
+ {
+  "key": "T46",
+  "label": "46. Diseña alianzas estratégicas con entregables y beneficio mutuo",
+  "level": 2,
+  "kind": "body",
+  "detect": "^46\\. Diseña\\ alianzas\\ es"
+ },
+ {
+  "key": "PV",
+  "label": "Parte V. Tu marca: reputación, medición y constancia",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Parte V$"
+ },
+ {
+  "key": "T47",
+  "label": "47. Protege tu reputación mediante un tono profesional y respetuoso",
+  "level": 2,
+  "kind": "body",
+  "detect": "^47\\. Protege\\ tu\\ reputac"
+ },
+ {
+  "key": "T48",
+  "label": "48. Mide indicadores que conecten visibilidad con resultados comerciales",
+  "level": 2,
+  "kind": "body",
+  "detect": "^48\\. Mide\\ indicadores\\ q"
+ },
+ {
+  "key": "T49",
+  "label": "49. Define el posicionamiento por el que quieres ser reconocido",
+  "level": 2,
+  "kind": "body",
+  "detect": "^49\\. Define\\ el\\ posicion"
+ },
+ {
+  "key": "T50",
+  "label": "50. Diseña un sistema de trabajo constante que puedas sostener",
+  "level": 2,
+  "kind": "body",
+  "detect": "^50\\. Diseña\\ un\\ sistema\\ "
+ },
+ {
+  "key": "epi",
+  "label": "Epílogo",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Epílogo$"
+ },
+ {
+  "key": "anexoA",
+  "label": "Anexo A. Plantillas listas para adaptar",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Anexo A$"
+ },
+ {
+  "key": "anexoB",
+  "label": "Anexo B. Herramientas, rutina y tablero de implementación",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Anexo B$"
+ },
+ {
+  "key": "anexoC",
+  "label": "Anexo C. Checklist imprimible de implementación",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Anexo C$"
+ },
+ {
+  "key": "glo",
+  "label": "Glosario",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Glosario$"
+ },
+ {
+  "key": "autor",
+  "label": "Sobre el autor",
+  "level": 1,
+  "kind": "body",
+  "detect": "^Sobre el autor$"
+ }
+]
