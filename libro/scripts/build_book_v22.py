@@ -635,7 +635,12 @@ for term, d in glos:
     p = doc.add_paragraph()
     p.paragraph_format.space_after = Pt(8)
     add_inline(p, f"**{term}:** {d}")
-opener("", "Sobre el autor")
+opener("", "Sobre el autor", top=60)
+foto = doc.add_paragraph()
+foto.paragraph_format.space_after = Pt(10)
+foto.paragraph_format.keep_with_next = True
+foto.paragraph_format.line_spacing = 1.0
+foto.add_run().add_picture(f"{BASE}/foto_autor.png", width=Cm(3.2))
 q = doc.add_paragraph()
 add_inline(q, "Fernando de León Estrada es consultor en Digital Selling y Estrategia Comercial, especializado en el diseño de sistemas de prospección, automatización y venta consultiva para equipos comerciales en Latinoamérica.")
 q1b = doc.add_paragraph()
